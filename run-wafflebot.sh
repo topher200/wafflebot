@@ -86,7 +86,20 @@ echo "Running file downloader..."
 docker compose "${COMPOSE_FILES[@]}" run --rm file-downloader
 
 echo "Running audio mixer..."
-docker compose "${COMPOSE_FILES[@]}" run --rm audio-mixer
+# The mixer exits with this status when there are no voice memos to mix. Voice
+# memos arrive a few times a week, so most runs end here, successfully.
+MIXER_NOTHING_TO_MIX_EXIT_CODE=42
+mixer_status=0
+docker compose "${COMPOSE_FILES[@]}" run --rm audio-mixer || mixer_status=$?
+
+if [ "$mixer_status" -eq "$MIXER_NOTHING_TO_MIX_EXIT_CODE" ]; then
+    echo "No new voice memos, so there is no podcast to publish."
+    echo "Cleaning up intermediate volumes..."
+    docker compose "${COMPOSE_FILES[@]}" down -v
+    exit 0
+elif [ "$mixer_status" -ne 0 ]; then
+    exit "$mixer_status"
+fi
 
 echo "Publishing podcast to Dropbox..."
 docker compose "${COMPOSE_FILES[@]}" run --rm publish-to-dropbox
