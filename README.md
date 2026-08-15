@@ -14,6 +14,12 @@ uploads the result to Dropbox and AWS S3.
 - **publish-podcast-to-s3**: Publishes the podcast audio to AWS S3 with ISO 8601 timestamps ([details](src/publish-podcast-to-s3/README.md))
 - **update-rss-feed**: Generates and updates RSS feed from all S3 podcast files ([details](src/update_rss_feed/README.md))
 
+> **Not live.** `publish-podcast-to-s3` and `update-rss-feed` are not hooked
+> up. `run-wafflebot.sh` leaves both stages commented out, so the pipeline
+> stops after Dropbox: nothing reaches S3 and no feed is generated. The
+> services, the AWS infrastructure below, and the setup steps for both are
+> written as though they run.
+
 ## Infrastructure
 
 WaffleBot includes AWS infrastructure for hosting the podcast with a custom domain:
