@@ -1,6 +1,7 @@
 import datetime
 import pathlib
 import random
+import sys
 from typing import List, Tuple
 
 from pydub import AudioSegment  # type: ignore[import]
@@ -24,6 +25,10 @@ MUSIC_WITHOUT_VOICE_DB = -10  # little lower music when there is no voice
 GAP_FADE_MS = 2000  # fade in/out for gap transitions
 MAX_LENGTH_MS = int(datetime.timedelta(minutes=3, seconds=5).total_seconds() * 1000)
 
+# Exit status for a run with no voice memos to mix, which callers read as "no
+# podcast was produced, and that is not a failure".
+NOTHING_TO_MIX_EXIT_CODE = 42
+
 
 class NoVoiceMemosFoundError(Exception):
     """Exception raised when no voice memos are found."""
@@ -40,7 +45,6 @@ def load_voice_memos() -> List[AudioSegment]:
         f for f in VOICE_DIR.iterdir() if f.suffix in [".mp3", ".wav", ".m4a", ".ogg"]
     )
     if not voice_files:
-        logger.error(f"No voice memos found in {VOICE_DIR}")
         raise NoVoiceMemosFoundError(f"No voice memos found in {VOICE_DIR}")
 
     voice_segs: List[AudioSegment] = []
@@ -248,4 +252,8 @@ def produce_audio_mixed_track() -> None:
 
 
 if __name__ == "__main__":
-    produce_audio_mixed_track()
+    try:
+        produce_audio_mixed_track()
+    except NoVoiceMemosFoundError as e:
+        logger.info(f"{e}, so there is nothing to mix")
+        sys.exit(NOTHING_TO_MIX_EXIT_CODE)
