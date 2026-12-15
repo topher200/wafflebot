@@ -6,7 +6,7 @@ runs:
   steps:
     - uses: actions/setup-python@v5
       with:
-        python-version-file: "pyproject.toml"
+        python-version-file: ".python-version"
 
     - uses: astral-sh/setup-uv@v5
       with:
