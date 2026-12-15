@@ -33,7 +33,7 @@ services:
       - minio
 
   minio:
-    image: minio/minio:latest
+    image: pgsty/minio:latest
     ports:
       - "9100:9000"
       - "9101:9001"
